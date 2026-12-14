@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>斗地主牌型练习</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="brand">🂡 斗地主牌型练习</div>
+      <div class="stats">已出 <b id="statPlays">0</b> 手 · 牌型图鉴 <b id="statDex">0</b>/14</div>
+      <div class="actions">
+        <button id="btnGuide" title="快捷键 H">📖 牌型概览</button>
+        <button id="btnReset" title="快捷键 R">🔄 重置手牌</button>
+      </div>
+    </header>
+
+    <main id="table">
+      <div class="pile" id="deckPile">
+        <div class="pile-label">牌堆 <b id="deckCount">54</b></div>
+        <div class="pile-stack"></div>
+      </div>
+      <div id="playArea">
+        <div id="stamp"></div>
+        <div id="playHint">选择手牌后点击「出牌」<br /><small>鼠标移到手牌区展开 · 可按住拖动连选</small></div>
+      </div>
+      <div class="pile" id="discardPile">
+        <div class="pile-label">弃牌 <b id="discardCount">0</b></div>
+        <div class="pile-stack"></div>
+      </div>
+      <aside id="history">
+        <h4>最近出牌</h4>
+        <ol id="historyList"></ol>
+      </aside>
+    </main>
+
+    <section id="controls">
+      <div id="selInfo">未选择</div>
+      <div class="btns">
+        <button id="btnClear" title="快捷键 Esc">取消选择</button>
+        <button id="btnPlay" class="primary" title="快捷键 Enter">出 牌</button>
+      </div>
+    </section>
+
+    <section id="handZone"><span class="zone-label">手牌区</span></section>
+  </div>
+
+  <div id="stage"></div>
+  <div id="toast"></div>
+
+  <div id="guide" class="modal hidden">
+    <div class="panel">
+      <button class="close" id="btnCloseGuide">✕</button>
+      <h2>牌型信息概览</h2>
+      <div class="order">
+        <div class="order-title">单牌大小（花色不分大小）</div>
+        <div id="rankOrder"></div>
+      </div>
+      <ul class="tips">
+        <li><b>王炸</b> &gt; <b>炸弹</b> &gt; 其他所有牌型；炸弹之间比点数。</li>
+        <li>其他牌型须<b>同类型、同张数</b>才能比较，比的是主体部分（如三张、飞机机身）的点数。</li>
+        <li>本工具手牌上限 12 张，每次出牌后自动从牌堆补满；牌堆用完时弃牌会洗回牌堆。</li>
+      </ul>
+      <div id="typeGrid"></div>
+    </div>
+  </div>
+
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
