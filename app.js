@@ -151,6 +151,7 @@
     if (b === expanded) return;
     expanded = b;
     stage.classList.toggle('expanded', b);
+    sfx.fan(b);
     layoutHand();
   }
   function inZone(x, y) {
@@ -163,6 +164,7 @@
   function setSel(c, on) {
     on ? selected.add(c) : selected.delete(c);
     c.view.el.classList.toggle('sel', on);
+    sfx.select();
     layoutHand(); refreshUI();
   }
   function clearSel() {
@@ -248,6 +250,7 @@
   function refillFromDiscard() {
     deck = shuffle(discard); discard = [];
     toast('牌堆用完，弃牌已洗回牌堆');
+    sfx.shuffle();
     const from = discardPos(), to = deckPos();
     for (let i = 0; i < 6; i++) {
       const g = createView(null, from.x, from.y, true);
@@ -277,6 +280,7 @@
       v.pending = false;
       v.el.classList.remove('pending'); v.el.classList.add('inhand');
       v.vy = rand(-750, -500); v.vx = rand(-150, 150); v.vr = rand(-500, 500); v.vs = 2.6;
+      sfx.deal();
       layoutHand(); updateCounts();
       setTimeout(() => v.el.classList.remove('down'), 130);
     }, start + i * gap));
@@ -290,10 +294,12 @@
     const res = analyze(sel);
     if (!res) {
       toast('这不是有效的斗地主牌型');
+      sfx.invalid();
       sel.forEach(c => { const el = c.view.el; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 450); });
       return;
     }
     busy = true;
+    sfx.play(sel.length, res.key === 'bomb' || res.key === 'rocket');
     // 旧的出牌扫进弃牌堆
     const dp = discardPos();
     table.forEach((c, i) => c.view && flyAway(c.view, dp.x + rand(-4, 4), dp.y + rand(-4, 4), { down: true, r: rand(-20, 20), s: 0.9, z: 150 + i }));
@@ -327,6 +333,7 @@
     if (busy) return;
     busy = true;
     selected.clear(); hideStamp();
+    sfx.gather();
     const p = deckPos();
     [...hand, ...table].forEach((c, i) => {
       const v = c.view; if (!v) return;
@@ -339,6 +346,7 @@
       deck = shuffle(makeDeck()); discard = [];
       updateCounts();
       $('deckPile').classList.remove('wiggle'); void $('deckPile').offsetWidth; $('deckPile').classList.add('wiggle');
+      sfx.shuffle();
       setTimeout(() => drawUpTo(), 350);
     }, 600);
   }
@@ -373,6 +381,11 @@
   const closeGuide = () => guide.classList.add('hidden');
 
   // ---------- 事件 ----------
+  function toggleSound() {
+    const on = sfx.toggle();
+    $('btnSound').textContent = on ? '🔊 音效' : '🔇 静音';
+  }
+  $('btnSound').addEventListener('click', toggleSound);
   $('btnPlay').addEventListener('click', play);
   $('btnClear').addEventListener('click', clearSel);
   $('btnReset').addEventListener('click', resetHand);
@@ -385,6 +398,7 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
     else if (e.key === 'r' || e.key === 'R') resetHand();
     else if (e.key === 'h' || e.key === 'H') openGuide();
+    else if (e.key === 'm' || e.key === 'M') toggleSound();
   });
   window.addEventListener('resize', relayout);
 
