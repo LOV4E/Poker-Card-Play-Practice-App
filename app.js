@@ -32,21 +32,18 @@
   const cardName = c => (c.joker ? (c.v === 17 ? '大王' : '小王') : c.suit + RANK_TXT[c.v]);
 
   // ---------- 卡牌视图 + 弹簧物理 ----------
+  const SUIT_FILE = { '♠': 'spades', '♥': 'hearts', '♣': 'clubs', '♦': 'diamonds' };
+  const RANK_FILE = { 11: 'jack', 12: 'queen', 13: 'king', 14: 'ace', 15: '2' };
+  function cardImg(c) {
+    if (c.v === 17) return 'cards/red_joker.svg';
+    if (c.v === 16) return 'cards/black_joker.svg';
+    const r = RANK_FILE[c.v] || String(c.v);
+    const s = SUIT_FILE[c.suit];
+    const ver = (c.v >= 11 && c.v <= 13) || (c.v === 14 && s === 'spades') ? '2' : '';
+    return `cards/${r}_of_${s}${ver}.svg`;
+  }
   function frontHTML(c) {
-    if (c.joker) {
-      const big = c.v === 17, t = big ? '大<br>王' : '小<br>王';
-      return `<div class="face front joker ${big ? 'red' : ''}">
-        <div class="corner tl"><span class="jk">${t}</span></div>
-        <div class="center"><div class="jcenter"><span class="star">★</span><span class="jt">JOKER</span></div></div>
-        <div class="corner br"><span class="jk">${t}</span></div></div>`;
-    }
-    const r = RANK_TXT[c.v];
-    const mid = c.v >= 11 && c.v <= 13
-      ? `<div class="court">${r}<small>${c.suit}</small></div>`
-      : `<span class="big">${c.suit}</span>`;
-    const corner = `<span class="rk">${r}</span><span class="st">${c.suit}</span>`;
-    return `<div class="face front ${c.red ? 'red' : ''}">
-      <div class="corner tl">${corner}</div><div class="center">${mid}</div><div class="corner br">${corner}</div></div>`;
+    return `<div class="face front svg-face"><img src="${cardImg(c)}" alt="${cardName(c)}" draggable="false" /></div>`;
   }
 
   function createView(card, x, y, down) {
@@ -106,7 +103,7 @@
   function metrics() {
     const W = innerWidth, H = innerHeight;
     cw = Math.round(Math.max(44, Math.min(94, W / 11, H / 7.4)));
-    ch = Math.round(cw * 1.4);
+    ch = Math.round(cw * 1.452);
     document.documentElement.style.setProperty('--cw', cw + 'px');
     document.documentElement.style.setProperty('--ch', ch + 'px');
   }
@@ -381,10 +378,27 @@
   const closeGuide = () => guide.classList.add('hidden');
 
   // ---------- 事件 ----------
+  const bgm = $('bgm');
+  let bgmOn = true;
+  if (bgm) bgm.volume = 0.35;
+  function tryPlayBgm() {
+    if (bgm && bgmOn && bgm.paused) bgm.play().catch(() => {});
+  }
+  function toggleBgm() {
+    bgmOn = !bgmOn;
+    $('btnBgm').textContent = bgmOn ? '🎵 音乐' : '🔇 音乐';
+    if (!bgm) return;
+    if (bgmOn) bgm.play().catch(() => {});
+    else bgm.pause();
+  }
+  window.addEventListener('pointerdown', tryPlayBgm, { passive: true });
+  window.addEventListener('keydown', tryPlayBgm, { passive: true });
+
   function toggleSound() {
     const on = sfx.toggle();
     $('btnSound').textContent = on ? '🔊 音效' : '🔇 静音';
   }
+  $('btnBgm').addEventListener('click', toggleBgm);
   $('btnSound').addEventListener('click', toggleSound);
   $('btnPlay').addEventListener('click', play);
   $('btnClear').addEventListener('click', clearSel);
@@ -399,6 +413,7 @@
     else if (e.key === 'r' || e.key === 'R') resetHand();
     else if (e.key === 'h' || e.key === 'H') openGuide();
     else if (e.key === 'm' || e.key === 'M') toggleSound();
+    else if (e.key === 'b' || e.key === 'B') toggleBgm();
   });
   window.addEventListener('resize', relayout);
 
@@ -406,6 +421,7 @@
   metrics();
   $('history').classList.add('empty');
   deck = shuffle(makeDeck());
+  deck.forEach(c => { const img = new Image(); img.src = cardImg(c); });
   busy = true;
   updateCounts(); refreshUI();
   requestAnimationFrame(t => { last = t; requestAnimationFrame(tick); });

@@ -12,6 +12,7 @@
       <div class="brand">🂡 斗地主牌型练习</div>
       <div class="stats">已出 <b id="statPlays">0</b> 手 · 牌型图鉴 <b id="statDex">0</b>/14</div>
       <div class="actions">
+        <button id="btnBgm" title="开启/关闭背景音乐 (B)">🎵 音乐</button>
         <button id="btnSound" title="开启/关闭音效 (M)">🔊 音效</button>
         <button id="btnGuide" title="快捷键 H">📖 牌型概览</button>
         <button id="btnReset" title="快捷键 R">🔄 重置手牌</button>
@@ -68,6 +69,7 @@
     </div>
   </div>
 
+  <audio id="bgm" src="bgm.ogg" loop preload="auto"></audio>
   <script src="rules.js"></script>
   <script src="sound.js"></script>
   <script src="app.js"></script>
